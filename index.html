@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>주루마블 JACKPOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Playfair+Display:ital,wght@1,700;1,900&family=Gothic+A1:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red-deep:#a30e1c;
+    --red-dark:#6e0910;
+    --red-bright:#e2222f;
+    --red-shadow:#4a060b;
+    --gold:#f2c94c;
+    --gold-dark:#b8862a;
+    --gold-light:#fde8a8;
+    --lime:#cdea4d;
+    --lime-dark:#9dc228;
+    --pink:#ff3d8a;
+    --pink-dark:#d81866;
+    --cream:#fdf3da;
+    --ink:#221512;
+    --curtain-a:#3a0410;
+    --curtain-b:#1c0208;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,61,138,0.25), transparent 55%),
+      repeating-linear-gradient(90deg, var(--curtain-a) 0px, var(--curtain-a) 28px, var(--curtain-b) 28px, var(--curtain-b) 56px);
+    font-family:'Gothic A1', sans-serif;
+    color:var(--cream);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+    overflow-x:hidden;
+  }
+
+  .page{
+    width:100%;
+    max-width:440px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* ---- Header ---- */
+  .badge{
+    display:inline-block;
+    padding:6px 18px;
+    border-radius:999px;
+    background:var(--cream);
+    color:var(--red-deep);
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:0.14em;
+    border:2px solid var(--ink);
+    box-shadow:0 3px 0 var(--ink);
+    margin-bottom:14px;
+  }
+
+  .title-wrap{
+    text-align:center;
+    margin-bottom:6px;
+    position:relative;
+  }
+
+  .title-main{
+    font-family:'Jua', sans-serif;
+    font-size:54px;
+    line-height:1;
+    color:var(--pink);
+    -webkit-text-stroke:2.5px var(--ink);
+    paint-order:stroke fill;
+    text-shadow:3px 3px 0 var(--ink), 0 0 26px rgba(255,61,138,0.55);
+    margin:0;
+    letter-spacing:-1px;
+  }
+
+  .title-sub{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:900;
+    font-size:38px;
+    color:var(--gold);
+    text-shadow:0 0 14px rgba(242,201,76,0.7), 2px 2px 0 var(--ink);
+    margin:-4px 0 0;
+  }
+
+  .tagline{
+    font-size:13px;
+    color:var(--gold-light);
+    letter-spacing:0.04em;
+    margin:10px 0 28px;
+    text-align:center;
+    opacity:0.85;
+  }
+  .tagline b{color:var(--lime);}
+
+  /* ---- Machine ---- */
+  .machine{
+    position:relative;
+    width:100%;
+    max-width:340px;
+    background:linear-gradient(160deg, var(--red-bright) 0%, var(--red-deep) 55%, var(--red-dark) 100%);
+    border-radius:34px 34px 22px 22px;
+    padding:22px 22px 28px;
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,0.25),
+      inset 0 -18px 30px rgba(0,0,0,0.35),
+      0 22px 40px rgba(0,0,0,0.55);
+    border:3px solid var(--ink);
+  }
+
+  .machine::before{
+    content:"";
+    position:absolute;
+    top:10px; left:10px; right:10px;
+    height:10px;
+    border-radius:20px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  }
+
+  .marquee{
+    text-align:center;
+    font-family:'Jua', sans-serif;
+    font-size:14px;
+    color:var(--gold);
+    letter-spacing:0.08em;
+    margin-bottom:12px;
+    text-shadow:0 0 8px rgba(242,201,76,0.6);
+  }
+
+  .reel-window{
+    background:var(--ink);
+    border-radius:14px;
+    padding:10px;
+    border:4px solid var(--gold-dark);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,0.6), inset 0 -4px 10px rgba(0,0,0,0.4);
+  }
+
+  .reels{
+    display:flex;
+    gap:8px;
+  }
+
+  .reel{
+    flex:1;
+    height:96px;
+    background:linear-gradient(180deg, var(--cream), #f3e6c4 60%, #e9d6a8);
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+    border:2px solid var(--gold-dark);
+  }
+
+  .reel::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0.18), transparent 22%, transparent 78%, rgba(0,0,0,0.18));
+    pointer-events:none;
+  }
+
+  .reel .sym{
+    font-size:46px;
+    line-height:1;
+    transition:transform 0.08s;
+  }
+
+  .reel.spinning .sym{
+    animation:blur-cycle 0.09s linear infinite;
+  }
+
+  @keyframes blur-cycle{
+    0%{ transform:translateY(-4px); filter:blur(1px); }
+    50%{ transform:translateY(4px); filter:blur(1.5px); }
+    100%{ transform:translateY(-4px); filter:blur(1px); }
+  }
+
+  .reel.locked{
+    box-shadow:0 0 0 3px var(--lime) inset;
+  }
+
+  /* controls row */
+  .controls-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-top:16px;
+  }
+
+  .chip{
+    width:26px; height:20px;
+    background:linear-gradient(180deg,#d8d8d8,#8f8f8f);
+    border-radius:4px;
+    border:1px solid #555;
+    box-shadow:0 2px 0 #444;
+  }
+
+  .lever-wrap{
+    position:absolute;
+    right:-26px;
+    top:70px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .lever-rod{
+    width:8px;
+    height:100px;
+    background:linear-gradient(90deg,#e8e8e8,#9a9a9a,#e8e8e8);
+    border-radius:6px;
+    transform-origin:top center;
+    transition:transform 0.18s ease;
+    box-shadow:1px 0 2px rgba(0,0,0,0.4);
+  }
+
+  .lever-ball{
+    width:30px; height:30px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ff6b6b, var(--red-bright) 55%, var(--red-dark));
+    border:2px solid var(--ink);
+    margin-bottom:-4px;
+    z-index:2;
+  }
+
+  .lever-wrap.pulled .lever-rod{
+    transform:rotate(28deg) translateY(6px);
+  }
+
+  .spin-btn{
+    margin-top:18px;
+    width:100%;
+    max-width:340px;
+    padding:16px;
+    border-radius:16px;
+    border:3px solid var(--ink);
+    background:linear-gradient(180deg, var(--lime), var(--lime-dark));
+    color:var(--ink);
+    font-family:'Jua', sans-serif;
+    font-size:20px;
+    letter-spacing:0.03em;
+    box-shadow:0 5px 0 #6f8a1c, 0 10px 18px rgba(0,0,0,0.4);
+    cursor:pointer;
+    transition:transform 0.08s, box-shadow 0.08s;
+  }
+
+  .spin-btn:active:not(:disabled){
+    transform:translateY(4px);
+    box-shadow:0 1px 0 #6f8a1c, 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .spin-btn:disabled{
+    opacity:0.6;
+    cursor:default;
+  }
+
+  /* ---- Result ---- */
+  .result{
+    margin-top:22px;
+    width:100%;
+    max-width:340px;
+    min-height:74px;
+    border-radius:16px;
+    border:3px solid var(--ink);
+    background:var(--cream);
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:16px;
+    font-family:'Jua', sans-serif;
+    font-size:17px;
+    line-height:1.4;
+    box-shadow:0 6px 0 rgba(0,0,0,0.3);
+    transition:background 0.25s, transform 0.15s;
+  }
+
+  .result.jackpot{
+    background:var(--gold-light);
+    animation:pop-glow 0.5s ease;
+    box-shadow:0 0 0 3px var(--gold), 0 6px 0 rgba(0,0,0,0.3), 0 0 26px rgba(242,201,76,0.7);
+  }
+
+  .result.skull{
+    background:#ffd7d7;
+    animation:shake 0.4s ease;
+  }
+
+  @keyframes pop-glow{
+    0%{ transform:scale(0.9); }
+    60%{ transform:scale(1.04); }
+    100%{ transform:scale(1); }
+  }
+
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(4px); }
+  }
+
+  .legend{
+    margin-top:26px;
+    width:100%;
+    max-width:340px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .legend-card{
+    background:rgba(255,255,255,0.06);
+    border:2px solid rgba(242,201,76,0.35);
+    border-radius:12px;
+    padding:10px 12px;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .legend-card span.ico{ font-size:20px; }
+  .legend-card b{ color:var(--lime); display:block; font-size:12.5px; }
+
+  .history{
+    margin-top:20px;
+    width:100%;
+    max-width:340px;
+    text-align:center;
+  }
+
+  .history-title{
+    font-size:11px;
+    letter-spacing:0.12em;
+    color:var(--gold-light);
+    opacity:0.7;
+    margin-bottom:8px;
+  }
+
+  .history-strip{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    flex-wrap:wrap;
+    min-height:30px;
+  }
+
+  .history-item{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:8px;
+    padding:4px 8px;
+    font-size:16px;
+  }
+
+  @media (max-width:380px){
+    .title-main{font-size:44px;}
+    .title-sub{font-size:30px;}
+    .lever-wrap{ right:-18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .reel.spinning .sym{ animation:none; }
+    .result.jackpot, .result.skull{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="badge">8인 드링킹 파티</div>
+
+  <div class="title-wrap">
+    <p class="title-main">주루마블</p>
+    <p class="title-sub">JACKPOT</p>
+  </div>
+
+  <p class="tagline">체리 3개면 <b>출발칸 직행</b> · 해골 3개면 <b>두 잔</b> · 그 외엔 아무 일 없음</p>
+
+  <div class="machine" id="machine">
+    <div class="marquee">★ PULL &amp; PRAY ★</div>
+
+    <div class="reel-window">
+      <div class="reels" id="reels">
+        <div class="reel" id="reel0"><span class="sym">🍒</span></div>
+        <div class="reel" id="reel1"><span class="sym">💀</span></div>
+        <div class="reel" id="reel2"><span class="sym">⭐</span></div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="chip"></div><div class="chip"></div><div class="chip"></div><div class="chip"></div>
+    </div>
+
+    <div class="lever-wrap" id="leverWrap">
+      <div class="lever-ball"></div>
+      <div class="lever-rod"></div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn">🎰 당겨서 스핀!</button>
+
+  <div class="result" id="result">레버를 당기거나 버튼을 눌러 시작하세요</div>
+
+  <div class="legend">
+    <div class="legend-card"><span class="ico">🍒🍒🍒</span><div><b>출발칸 직행</b>지금 바로 START로</div></div>
+    <div class="legend-card"><span class="ico">💀💀💀</span><div><b>두 잔 마시기</b>가차 없이 원샷 두 번</div></div>
+  </div>
+
+  <div class="history">
+    <div class="history-title">SPIN HISTORY</div>
+    <div class="history-strip" id="historyStrip"></div>
+  </div>
+
+</div>
+
+<script>
+  const SYMBOL_POOL = [
+    { e:'🍒', w:3 },
+    { e:'💀', w:3 },
+    { e:'🍾', w:2 },
+    { e:'⭐', w:2 },
+  ];
+  const TOTAL_W = SYMBOL_POOL.reduce((s,x)=>s+x.w,0);
+
+  function pickSymbol(){
+    let r = Math.random() * TOTAL_W;
+    for(const s of SYMBOL_POOL){
+      if(r < s.w) return s.e;
+      r -= s.w;
+    }
+    return SYMBOL_POOL[0].e;
+  }
+
+  const reels = [
+    document.getElementById('reel0'),
+    document.getElementById('reel1'),
+    document.getElementById('reel2'),
+  ];
+  const spinBtn = document.getElementById('spinBtn');
+  const leverWrap = document.getElementById('leverWrap');
+  const resultBox = document.getElementById('result');
+  const historyStrip = document.getElementById('historyStrip');
+
+  let spinning = false;
+  const history = [];
+
+  function setSpinningUI(active){
+    spinning = active;
+    spinBtn.disabled = active;
+    spinBtn.textContent = active ? '스핀 중...' : '🎰 당겨서 스핀!';
+  }
+
+  function pullLever(){
+    leverWrap.classList.add('pulled');
+    setTimeout(()=> leverWrap.classList.remove('pulled'), 260);
+  }
+
+  function spinReel(reel, delay, duration, finalSymbol){
+    return new Promise(resolve=>{
+      setTimeout(()=>{
+        reel.classList.add('spinning');
+        const symEl = reel.querySelector('.sym');
+        const cycle = setInterval(()=>{
+          symEl.textContent = pickSymbol();
+        }, 70);
+
+        setTimeout(()=>{
+          clearInterval(cycle);
+          reel.classList.remove('spinning');
+          symEl.textContent = finalSymbol;
+          reel.classList.add('locked');
+          resolve();
+        }, duration);
+
+      }, delay);
+    });
+  }
+
+  function evaluate(a,b,c){
+    if(a===b && b===c){
+      if(a==='🍒') return { type:'jackpot', text:'🍒🍒🍒 잭팟! 바로 출발칸으로 이동하세요! 🚀' };
+      if(a==='💀') return { type:'skull', text:'💀💀💀 해골 트리플... 두 잔 원샷! 🍻🍻' };
+      return { type:'neutral', text:`${a}${a}${a} 트리플이지만 이번엔 아무 일도 없어요~` };
+    }
+    return { type:'none', text:'아쉽! 다음 기회에 👀' };
+  }
+
+  async function spin(){
+    if(spinning) return;
+    pullLever();
+    setSpinningUI(true);
+    resultBox.className = 'result';
+    resultBox.textContent = '두구두구두구...';
+
+    reels.forEach(r => r.classList.remove('locked'));
+
+    const finals = [pickSymbol(), pickSymbol(), pickSymbol()];
+
+    await Promise.all([
+      spinReel(reels[0], 0,    900,  finals[0]),
+      spinReel(reels[1], 250,  1150, finals[1]),
+      spinReel(reels[2], 500,  1400, finals[2]),
+    ]);
+
+    const outcome = evaluate(finals[0], finals[1], finals[2]);
+
+    resultBox.textContent = outcome.text;
+    if(outcome.type === 'jackpot') resultBox.classList.add('jackpot');
+    if(outcome.type === 'skull') resultBox.classList.add('skull');
+
+    history.unshift(finals.join(''));
+    if(history.length > 8) history.pop();
+    historyStrip.innerHTML = history.map(h => `<div class="history-item">${h}</div>`).join('');
+
+    setSpinningUI(false);
+  }
+
+  spinBtn.addEventListener('click', spin);
+  leverWrap.addEventListener('click', spin);
+</script>
+
+</body>
+</html>
